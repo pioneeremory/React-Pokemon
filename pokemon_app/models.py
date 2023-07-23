@@ -2,6 +2,10 @@
 from django.db import models
 from django.core import validators as v
 from .validators import validate_name
+from move_app.models import Move
+from django.core.exceptions import ValidationError
+
+
 
 # Create your models here.
 # models.Model tell Django this is a Model that should be reflected on our database
@@ -16,6 +20,8 @@ class Pokemon(models.Model):
 
     description = models.TextField(default="Unkown", validators=[v.MinLengthValidator(25), v.MaxLengthValidator(150)])
 
+    moves = models.ManyToManyField(Move)
+
     # DUNDER METHOD
     def __str__(self):
         return f"{self.name} {'has been captured' if self.captured else 'is yet to be caught'}"
@@ -29,3 +35,7 @@ class Pokemon(models.Model):
     def change_caught_status(self, status):
         self.captured = status
         self.save()
+
+    def clean(self):
+        if self.moves.count() > 4:  # Change the maximum number of relationships as needed
+            raise ValidationError("A Pokemon can have at most 4 moves.")
