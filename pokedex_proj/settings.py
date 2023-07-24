@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'pokemon_app',
     'move_app',
+    "rest_framework"
 ]
 
 MIDDLEWARE = [
