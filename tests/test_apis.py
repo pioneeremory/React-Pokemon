@@ -13,9 +13,8 @@ class PokeballImgTestCase(TestCase):
         ball = 'pokeball'
         thumbnail_url = "https://example.com/image.png"
 
-        class MockObject(object):
+        class MockObject():
             status_code = 200
-            content = {'some': 'data'}
             json = lambda _: {'icons': [{"thumbnail_url": thumbnail_url}]}
 
         patch('requests.get', Mock(return_value=MockObject())).start()
