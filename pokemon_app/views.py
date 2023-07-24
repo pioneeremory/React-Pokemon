@@ -35,3 +35,33 @@ class AllPokemon(APIView):
             # assign it to the original pokemon moves as serialized data
             pokemon["fields"]["moves"] = json.loads(serialize("json", move_data))
         return Response(json_pokemon)
+    
+
+class SelectedPokemon(APIView):
+    #  Specify the method to trigger this behavior
+    def get(
+        self, request, id
+    ):  # <-- Notice id is now a parameter and its value is being pulled straight from our URL
+        # Lets initialize pokemon as None and give it a
+        # corresponding query set depending on the ids type
+        pokemon = None
+        # id is an int
+        if type(id) == int:
+            pokemon = Pokemon.objects.get(id=id)
+        # id is a string
+        else:
+            pokemon = Pokemon.objects.get(name=id.title())
+        # Since pokemon is a single instance it needs to be wrapped by [] to make it
+        # iterable for the serialize function to turn it into a binary string
+        json_pokemon = serialize("json", [pokemon])
+        serialized_pokemon = json.loads(json_pokemon)[0] # <--We don't want our Pokemon data in a list
+        # Grab a pokemons serialized moves data
+        moves = json.loads(
+            serialize(
+                "json",
+                Move.objects.filter(id__in=serialized_pokemon["fields"]["moves"]),
+            )
+        )
+        serialized_pokemon["fields"]["moves"] = moves
+        # return Response(unserialized_pokemon)
+        return Response(serialized_pokemon)

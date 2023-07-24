@@ -1,8 +1,7 @@
 from django.urls import path
-# Explicit imports
-from .views import AllMoves
-# Remember all urls are prefaced by http://localhost:8000/api/v1/pokemon/
+from .views import AllMoves, SelectedMove
+
 urlpatterns = [
-    # Currently only takes GET requests
-    path('', AllMoves.as_view(), name='all_moves')
+    path('', AllMoves.as_view(), name='all_views'),
+    path('<str:name>/', SelectedMove.as_view(), name='selected_move' )
 ]

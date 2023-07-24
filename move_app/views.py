@@ -20,3 +20,11 @@ class AllMoves(APIView):
         # utilize json.loads to turn moves into JSON Data
         moves = json.loads(moves)
         return Response(moves)
+    
+
+class SelectedMove(APIView):
+
+    def get(self, request, name):
+        move = serialize('json', [Move.objects.get(name = name.title())])
+        move = json.loads(move)[0]
+        return Response(move)
