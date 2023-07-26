@@ -36,6 +36,14 @@ class AllPokemon(APIView):
             pokemon["fields"]["moves"] = json.loads(serialize("json", move_data))
         return Response(json_pokemon)
     
+    def post(self, request):
+        # We can use the kwargs method and pass in request.data (a dict) into the create argument
+        new_pokemon = Pokemon.objects.create(**request.data)
+        new_pokemon.save()
+        new_pokemon.full_clean()
+        new_pokemon = json.loads(serialize('json', [new_pokemon]))
+        return Response(new_pokemon)
+    
 
 class SelectedPokemon(APIView):
     # lets create a class method to grab a pokemon by id or name
@@ -70,3 +78,13 @@ class SelectedPokemon(APIView):
         # serialize our updated pokemon and return it as json
         pokemon = json.loads(serialize('json', [pokemon]))
         return Response(pokemon)
+    
+    def delete(self, request, id):
+        # get a pokemon from our database
+        pokemon = self.get_pokemon(id)
+        # grab the pokemons name before deleting to utilize in the Response message
+        pokemon_name = pokemon.name
+        # delete instance and database entry
+        pokemon.delete()
+        # return the name of the pokemon deleted
+        return Response(f"{pokemon_name} was deleted")
