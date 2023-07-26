@@ -38,30 +38,35 @@ class AllPokemon(APIView):
     
 
 class SelectedPokemon(APIView):
-    #  Specify the method to trigger this behavior
-    def get(
-        self, request, id
-    ):  # <-- Notice id is now a parameter and its value is being pulled straight from our URL
-        # Lets initialize pokemon as None and give it a
-        # corresponding query set depending on the ids type
-        pokemon = None
-        # id is an int
+    # lets create a class method to grab a pokemon by id or name
+    # to avoid repeating this logic on every single request method.
+    def get_pokemon(self, id):
         if type(id) == int:
-            pokemon = Pokemon.objects.get(id=id)
-        # id is a string
+            return Pokemon.objects.get(id = id)
         else:
-            pokemon = Pokemon.objects.get(name=id.title())
-        # Since pokemon is a single instance it needs to be wrapped by [] to make it
-        # iterable for the serialize function to turn it into a binary string
-        json_pokemon = serialize("json", [pokemon])
-        serialized_pokemon = json.loads(json_pokemon)[0] # <--We don't want our Pokemon data in a list
-        # Grab a pokemons serialized moves data
-        moves = json.loads(
-            serialize(
-                "json",
-                Move.objects.filter(id__in=serialized_pokemon["fields"]["moves"]),
-            )
-        )
-        serialized_pokemon["fields"]["moves"] = moves
-        # return Response(unserialized_pokemon)
+            return Pokemon.objects.get(name = id.title())
+        
+    def get(self, request, id):  # <-- Notice id is now a parameter and its value is being pulled straight from our URL
+        pokemon = self.get_pokemon(id)
+        json_pokemon = serialize('json', [pokemon])
+        serialized_pokemon = json.loads(json_pokemon)
         return Response(serialized_pokemon)
+
+    def put(self, request, id):  # <-- ID is our url parameter
+        # we still want to grab a pokemon either by ID or by name
+        pokemon = self.get_pokemon(id)
+        # Now we have to check the body of our request and check if
+        # the following keys are in our request ['level_up', 'captured', 'moves']
+        if 'level' in request.data:
+            # we will level up a pokemon to the desired level
+            pokemon.level_up(request.data['level'])
+        if 'captured' in request.data:
+            # a pokemons captured status will be set to this value
+            pokemon.change_caught_status(request.data['captured'])
+        # full clean to check our validations
+        pokemon.full_clean()
+        # save all changes
+        pokemon.save()
+        # serialize our updated pokemon and return it as json
+        pokemon = json.loads(serialize('json', [pokemon]))
+        return Response(pokemon)

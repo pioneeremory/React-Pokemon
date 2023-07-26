@@ -18,7 +18,7 @@ class Pokemon(models.Model):
 
     captured = models.BooleanField()
 
-    description = models.TextField(default="Unkown", validators=[v.MinLengthValidator(25), v.MaxLengthValidator(150)])
+    description = models.TextField(default="Unkown", validators=[v.MinLengthValidator(5), v.MaxLengthValidator(150)])
 
     moves = models.ManyToManyField(Move)
 

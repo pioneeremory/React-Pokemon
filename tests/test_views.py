@@ -26,7 +26,22 @@ class Test_views(TestCase):
         response = self.client.get(reverse('selected_pokemon', args=['pikachu']))
         # since our URL has an integrated parameter, we can pass it's value through args
         response_body = json.loads(response.content)
-        self.assertEquals(response_body["fields"]["name"], "Pikachu")
+        self.assertEquals(response_body[0]["fields"]["name"], "Pikachu")
 
 
-    # REPEAT THE PROCESS FOR THE MOVE_APP
+    # ensure names are specific to what's going on in the test
+    def test_005_update_pokemon_data(self):
+        # Theres a couple of differences in the way we send this request through our client.
+        # 1. Notice that our client is specifically sending a PUT request to our URL
+        # 2. We are no passing a data parameter holding a dictionary that will be passed to the request
+        # 3. By default Django send "application/octet-stream" data in tests so we have to specify that
+        #    we are sending "application/json" data in content_type
+        response = self.client.put(reverse('selected_pokemon', args=['pikachu']), data={
+            "level": 25,
+            "captured" : True,
+            "moves" : [4, 12, 13, 6]
+        }, content_type="application/json")
+        # This turns the body of our response onto a JSON object
+        response_body = json.loads(response.content)
+        # updated_pokemon would be the same information we received from Postman
+        self.assertEquals(response_body[0]["fields"]["captured"], True)
