@@ -25,8 +25,8 @@ SECRET_KEY = 'django-insecure-wjskgx_p3#7em*7*v5n2cqg@bln_5c9^1(crc8*$0fk%a^jt)u
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ['*']
+CORS_ORIGIN_ALLOW_ALL = True
 
 # Application definition
 
@@ -41,9 +41,11 @@ INSTALLED_APPS = [
     'move_app',
     "rest_framework",
     'pokeball_app',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
