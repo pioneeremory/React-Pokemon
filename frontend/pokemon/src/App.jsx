@@ -1,6 +1,7 @@
 import { use, useEffect, useState } from 'react'
 import './App.css'
 import PokemonDetails from './components/PokemonDetails'
+import CreatePokemonForm from './components/CreatePokemon'
 
 function App() {
 
@@ -64,9 +65,28 @@ function App() {
     await getPokemon();
   }
 
+    async function destroyPokemon() {
+    await fetch(`${BASE_URL}/pokemon/${selectedPokemon}/`, {
+      method: "DELETE",
+
+    });
+
+    await getPokemon();
+  }
+  async function createPokemon(newPokemon) {
+    await fetch(`${BASE_URL}/pokemon/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newPokemon),
+    });
+  }
+
   return (
     <>
       <h1>Pokemon Demo</h1>
+      <CreatePokemonForm createPokemon={createPokemon} />
       <select value={selectedPokemon} onChange={handlePokemonChange}>
         {pokemonList.map((pokemon) => {
           return (
@@ -74,7 +94,7 @@ function App() {
           )
         })}
       </select>
-      {selectedPokemonObject && <PokemonDetails pokemon={selectedPokemonObject} level={level} captured={captured} setLevel={setLevel} setCaptured={setCaptured} savePokemon={savePokemon} />}
+      {selectedPokemonObject && <PokemonDetails pokemon={selectedPokemonObject} level={level} captured={captured} setLevel={setLevel} setCaptured={setCaptured} savePokemon={savePokemon} destroyPokemon={destroyPokemon}/>}
     </>
   )
 }

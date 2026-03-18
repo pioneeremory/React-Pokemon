@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export default function PokemonDetails({ pokemon, level, captured, setLevel, setCaptured, savePokemon }) {
+export default function PokemonDetails({ pokemon, level, captured, setLevel, setCaptured, savePokemon, destroyPokemon, createPokemon }) {
 
   const [count, setCount] = useState(0)
   console.log(pokemon)
@@ -28,7 +28,12 @@ export default function PokemonDetails({ pokemon, level, captured, setLevel, set
       <p>Date Encountered: {pokemon.fields.date_encountered}</p>
       <p>Description: {pokemon.fields.description}</p>
 
+      <button onClick={createPokemon}>Create Pokemon</button>
+      <br></br>
+
       <button onClick={savePokemon}>Save Pokemon</button>
+      <br></br>
+      <button onClick={destroyPokemon}>Delete Pokemon</button>
 
     </>
   )
